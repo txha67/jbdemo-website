@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Josef Busch GmbH | Stuckateurmeister</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- DESIGN SYSTEM --- */
+        :root {
+            --blue: #1a237e;      /* Josef Busch Blau */
+            --orange: #f39c12;    /* Meister Orange */
+            --green: #2ecc71;     /* WhatsApp/Anruf Grün */
+            --light: #f4f6f7;
+            --white: #ffffff;
+            --dark: #2c3e50;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Manrope', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            padding-bottom: 80px; /* Platz für Footer */
+        }
+
+        /* --- DCN INTRO (Bleibt gleich, weil cool) --- */
+        #intro {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--blue); z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            transition: transform 0.6s ease-in-out;
+        }
+        .intro-content { text-align: center; color: white; animation: zoomIn 0.8s; }
+        .intro-content h2 { font-size: 1.5rem; font-weight: 300; }
+        .intro-content h1 { font-size: 2.5rem; font-weight: 800; color: var(--orange); }
+        
+        @keyframes zoomIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .intro-done { transform: translateY(-100%); }
+
+        /* --- NAVIGATION --- */
+        nav {
+            background: var(--white);
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            padding: 10px 0;
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; }
+        
+        .logo { font-size: 1.3rem; font-weight: 800; color: var(--blue); line-height: 1; }
+        .logo span { font-family: 'Caveat', cursive; color: var(--orange); font-size: 1.1rem; display: block; }
+
+        .menu-btn {
+            background: none; border: none; font-size: 1rem;
+            font-weight: 700; color: var(--dark);
+            margin-left: 20px; cursor: pointer;
+            text-transform: uppercase;
+        }
+        .menu-btn.active { color: var(--blue); border-bottom: 2px solid var(--orange); }
+
+        /* --- SEITEN LOGIK --- */
+        .page { display: none; animation: fadeIn 0.4s; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- STARTSEITE --- */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1595846519845-68e298c2edd8?q=80&w=1200&auto=format&fit=crop');
+            background-size: cover; background-position: center;
+            height: 50vh; display: flex; align-items: center; justify-content: center;
+            text-align: center; color: white; border-radius: 0 0 20px 20px;
+        }
+
+        .hero h1 { font-size: 2.2rem; margin-bottom: 10px; }
+        .hero p { font-size: 1.1rem; opacity: 0.9; }
+
+        .welcome-box {
+            background: white; margin: -30px 20px 0; padding: 30px;
+            border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            text-align: center; position: relative;
+        }
+
+        .quick-links {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;
+        }
+        
+        .q-link {
+            background: var(--light); padding: 15px; border-radius: 8px;
+            text-align: center; font-weight: 700; color: var(--blue);
+            cursor: pointer; transition: 0.2s; border: 1px solid transparent;
+        }
+        .q-link:hover { border-color: var(--orange); background: white; }
+        .q-link i { display: block; font-size: 1.5rem; margin-bottom: 5px; color: var(--orange); }
+
+        /* --- LEISTUNGEN (ACCORDION STYLE) --- */
+        /* Das ist der neue, verständliche Teil */
+        .service-list { margin-top: 30px; display: flex; flex-direction: column; gap: 20px; }
+
+        .service-item {
+            background: white; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+
+        .service-header {
+            padding: 20px; cursor: pointer; display: flex; align-items: center;
+            justify-content: space-between; background: white;
+        }
+        
+        .service-header h3 { color: var(--blue); font-size: 1.2rem; display: flex; align-items: center; gap: 15px; }
+        .s-icon { 
+            width: 40px; height: 40px; background: var(--light); color: var(--orange);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        }
+        
+        .toggle-icon { transition: 0.3s; color: #ccc; }
+        
+        /* Wenn offen */
+        .service-item.open .toggle-icon { transform: rotate(180deg); color: var(--blue); }
+        .service-item.open { border: 2px solid var(--blue); }
+
+        .service-content {
+            display: none; padding: 0 20px 20px; border-top: 1px solid #eee;
+            animation: slideDown 0.3s;
+        }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Die Unterkategorien als einfache Liste */
+        .sub-list { margin-top: 15px; }
+        .sub-item {
+            display: flex; gap: 10px; margin-bottom: 15px;
+            padding: 10px; background: var(--light); border-radius: 8px;
+        }
+        .sub-item i { color: var(--green); margin-top: 3px; }
+        .sub-item strong { display: block; color: var(--dark); font-size: 1rem; }
+        .sub-item p { font-size: 0.9rem; color: #666; margin-top: 2px; }
+
+        /* --- KONTAKT & STICKY BUTTON --- */
+        .sticky-phone {
+            position: fixed; bottom: 20px; right: 20px;
+            background: var(--green); color: white;
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; box-shadow: 0 5px 20px rgba(46, 204, 113, 0.4);
+            z-index: 2000; animation: pulse 2s infinite;
+            text-decoration: none;
+        }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+        .contact-card {
+            background: white; padding: 30px; border-radius: 12px;
+            text-align: center; margin-top: 20px;
+        }
+        .contact-row {
+            margin: 20px 0; font-size: 1.1rem;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+
+        /* Responsive */
+        @media(max-width: 600px) {
+            .nav-inner { flex-direction: column; gap: 10px; }
+            .quick-links { grid-template-columns: 1fr; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="intro">
+        <div class="intro-content">
+            <h2>Demo Website by</h2>
+            <h1>DCN Digital Agency</h1>
+        </div>
+    </div>
+
+    <a href="tel:+492455920091" class="sticky-phone">
+        <i class="fas fa-phone"></i>
+    </a>
+
+    <nav>
+        <div class="container nav-inner">
+            <div class="logo">
+                Josef Busch GmbH
+                <span>stuckateurmeister</span>
+            </div>
+            <div>
+                <button class="menu-btn active" onclick="switchPage('home', this)">Start</button>
+                <button class="menu-btn" onclick="switchPage('services', this)">Leistungen</button>
+                <button class="menu-btn" onclick="switchPage('contact', this)">Kontakt</button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="home" class="page active">
+        <div class="hero">
+            <div>
+                <h1>Ihr Meisterbetrieb<br>seit 1989</h1>
+                <p>Verlässlich. Sauber. Kompetent.</p>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="welcome-box">
+                <h2>Was können wir für Sie tun?</h2>
+                <p style="color: #777; margin-bottom: 20px;">Wählen Sie einen Bereich:</p>
+                
+                <div class="quick-links">
+                    <div class="q-link" onclick="goToService('putz')">
+                        <i class="fas fa-paint-roller"></i>
+                        Putzarbeiten
+                    </div>
+                    <div class="q-link" onclick="goToService('daemmung')">
+                        <i class="fas fa-temperature-low"></i>
+                        Dämmung / WDVS
+                    </div>
+                    <div class="q-link" onclick="goToService('trockenbau')">
+                        <i class="fas fa-tools"></i>
+                        Trockenbau
+                    </div>
+                    <div class="q-link" onclick="switchPage('contact')">
+                        <i class="fas fa-envelope"></i>
+                        Angebot anfragen
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="services" class="page">
+        <div class="container" style="padding-top: 30px;">
+            <h2 style="text-align: center; color: var(--blue);">Unsere Leistungen</h2>
+            <p style="text-align: center; margin-bottom: 20px;">Tippen Sie auf einen Bereich für Details.</p>
+
+            <div class="service-list">
+                
+                <div class="service-item" id="card-putz">
+                    <div class="service-header" onclick="toggleCard('card-putz')">
+                        <h3><div class="s-icon"><i class="fas fa-paint-roller"></i></div> Putzarbeiten</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="service-content">
+                        <div class="sub-list">
+                            <div class="sub-item">
+                                <i class="fas fa-check-circle"></i>
+                                <div>
+                                    <strong>Innenputze</strong>
+                                    <p>Glatte Wände für Tapeten oder edler Filzputz. Wir sorgen für ein gesundes Raumklima.</p>
+                                </div>
+                            </div>
+                            <div class="sub-item">
+                                <i class="fas fa-check-circle"></i>
+                                <div>
+                                    <strong>Außenputz</strong>
+                                    <p>Schutz vor Wind & Wetter. Langlebige Putzarten (Kratz-, Scheibenputz) für Ihre Fassade.</p>
+                                </div>
+                            </div>
+                            <div class="sub-item">
+                                <i class="fas fa-check-circle"></i>
+                                <div>
+                                    <strong>Farbe & Struktur</strong>
+                                    <p>Individuelle Farbberatung und moderne Strukturtechniken für eine einzigartige Optik.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-item" id="card-daemmung">
+                    <div class="service-header" onclick="toggleCard('card-daemmung')">
+                        <h3><div class="s-icon"><i class="fas fa-temperature-low"></i></div> Dämmung & WDVS</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="service-content">
+                        <div class="sub-list">
+                            <div class="sub-item">
+                                <i class="fas fa-leaf"></i>
+                                <div>
+                                    <strong>Energie sparen</strong>
+                                    <p>Senken Sie Ihre Heizkosten drastisch mit einer professionellen Fassadendämmung.</p>
+                                </div>
+                            </div>
+                            <div class="sub-item">
+                                <i class="fas fa-layer-group"></i>
+                                <div>
+                                    <strong>WDVS Systeme</strong>
+                                    <p>Zertifizierte Wärmedämm-Verbundsysteme. Alles aus einer Hand: Dämmung, Armierung, Putz.</p>
+                                </div>
+                            </div>
+                            <div class="sub-item">
+                                <i class="fas fa-window-maximize"></i>
+                                <div>
+                                    <strong>Fensterbänke</strong>
+                                    <p>Lieferung und Montage passender Fensterbänke (Alu/Stein) für Ihre neue Fassade.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="service-item" id="card-trockenbau">
+                    <div class="service-header" onclick="toggleCard('card-trockenbau')">
+                        <h3><div class="s-icon"><i class="fas fa-tools"></i></div> Trockenbau</h3>
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </div>
+                    <div class="service-content">
+                        <div class="sub-list">
+                            <div class="sub-item">
+                                <i class="fas fa-home"></i>
+                                <div>
+                                    <strong>Raumgestaltung</strong>
+                                    <p>Neue Wände, abgehängte Decken oder Dachgeschossausbau. Schnell und sauber.</p>
+                                </div>
+                            </div>
+                            <div class="sub-item">
+                                <i class="fas fa-volume-mute"></i>
+                                <div>
+                                    <strong>Schall & Brandschutz</strong>
+                                    <p>Spezielle Lösungen für mehr Ruhe und Sicherheit in Ihrem Zuhause.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="contact" class="page">
+        <div class="container" style="padding-top: 30px;">
+            <div class="contact-card">
+                <h2 style="color: var(--blue);">Kontaktieren Sie uns</h2>
+                <p>Wir beraten Sie gerne vor Ort.</p>
+                <br>
+                
+                <div class="contact-row">
+                    <i class="fas fa-map-marker-alt" style="color: var(--orange);"></i>
+                    <div>Im Hagenkamp 10, 52525 Waldfeucht</div>
+                </div>
+
+                <div class="contact-row">
+                    <i class="fas fa-envelope" style="color: var(--orange);"></i>
+                    <a href="mailto:info@stuckateur-busch.de" style="color: var(--dark);">info@stuckateur-busch.de</a>
+                </div>
+
+                <br>
+                <a href="tel:+492455920091" style="display: block; background: var(--green); color: white; padding: 15px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 1.2rem;">
+                    <i class="fas fa-phone"></i> 02455 92 00 91
+                </a>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px; color: #999; font-size: 0.8rem;">
+                &copy; 2026 Josef Busch GmbH
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Intro Animation
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('intro').classList.add('intro-done');
+            }, 2000);
+        });
+
+        // 2. Seiten Umschalten
+        function switchPage(pageId, btnElement) {
+            // Seiten verstecken
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            // Gewählte Seite zeigen
+            document.getElementById(pageId).classList.add('active');
+            
+            // Buttons updaten (falls per Klick auf Menü)
+            if(btnElement) {
+                document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+                btnElement.classList.add('active');
+            } else {
+                // Falls per Quick-Link, Button manuell setzen
+                document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+                if(pageId === 'home') document.querySelectorAll('.menu-btn')[0].classList.add('active');
+                if(pageId === 'services') document.querySelectorAll('.menu-btn')[1].classList.add('active');
+                if(pageId === 'contact') document.querySelectorAll('.menu-btn')[2].classList.add('active');
+            }
+            window.scrollTo(0,0);
+        }
+
+        // 3. Von Startseite direkt zur Leistung springen und öffnen
+        function goToService(cardId) {
+            switchPage('services');
+            // Kurz warten bis Seite da ist, dann öffnen
+            setTimeout(() => {
+                // Alle schließen
+                document.querySelectorAll('.service-item').forEach(el => {
+                    el.classList.remove('open');
+                    el.querySelector('.service-content').style.display = 'none';
+                });
+                // Gewünschte öffnen
+                const card = document.getElementById('card-' + cardId);
+                card.classList.add('open');
+                card.querySelector('.service-content').style.display = 'block';
+                // Hinscrollen
+                card.scrollIntoView({behavior: "smooth", block: "center"});
+            }, 100);
+        }
+
+        // 4. Accordion Logik (Auf/Zu klappen)
+        function toggleCard(cardId) {
+            const card = document.getElementById(cardId);
+            const content = card.querySelector('.service-content');
+            
+            if (card.classList.contains('open')) {
+                // Wenn offen -> schließen
+                card.classList.remove('open');
+                content.style.display = 'none';
+            } else {
+                // Wenn zu -> erst alle anderen schließen (optional, macht es aber übersichtlicher)
+                document.querySelectorAll('.service-item').forEach(el => {
+                    el.classList.remove('open');
+                    el.querySelector('.service-content').style.display = 'none';
+                });
+
+                // Dann öffnen
+                card.classList.add('open');
+                content.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
